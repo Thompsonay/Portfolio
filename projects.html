@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iperepolu Ayomide — Selected Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Projects page specific ── */
+    .page-wrap { padding: 7.5rem 0 5rem; min-height: 100vh; position: relative; z-index: 1; }
+    .page-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 55% 50% at 20% 20%, rgba(124,58,237,.1) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 35% at 85% 75%, rgba(0,214,143,.07) 0%, transparent 60%);
+    }
+
+    /* ── Page header ── */
+    .proj-header { text-align: center; margin-bottom: 2.5rem; }
+    .proj-header h1 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); font-weight: 700; margin-top: 1rem; line-height: 1.1; }
+    .proj-header p  { color: var(--muted); max-width: 560px; margin: .8rem auto 0; font-size: .96rem; line-height: 1.75; }
+
+    /* ── Filter row ── */
+    .filter-row { display: flex; justify-content: center; gap: .65rem; flex-wrap: wrap; margin-bottom: 2.75rem; }
+    .filter-btn {
+      padding: .44rem 1.15rem; border-radius: 6px; font-size: .82rem; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: transparent;
+      color: var(--muted); font-family: var(--font); transition: all .2s; letter-spacing: .01em;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(124,58,237,.15); border-color: rgba(124,58,237,.6); color: var(--white);
+    }
+
+    /* ── Grid ── */
+    .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+
+    /* ── Card ── */
+    .proj-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+    }
+    .proj-card:hover {
+      transform: translateY(-7px);
+      border-color: rgba(124,58,237,.5);
+      box-shadow: 0 22px 55px rgba(124,58,237,.13);
+    }
+    .proj-card.featured:hover {
+      border-color: rgba(0,214,143,.5);
+      box-shadow: 0 22px 55px rgba(0,214,143,.1);
+    }
+    /* Thumb */
+    .card-thumb {
+      height: 158px; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .thumb-icon { font-size: 3.2rem; position: relative; z-index: 1; }
+    .thumb-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 20%, var(--card) 100%);
+    }
+    .thumb-screenshot {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: top; z-index: 1;
+      display: none;
+    }
+    .thumb-screenshot.loaded {
+      display: block;
+    }
+    .thumb-screenshot.loaded ~ .thumb-icon,
+    .thumb-screenshot.loaded ~ .thumb-overlay {
+      display: none;
+    }
+    /* Category tag */
+    .cat-tag {
+      position: absolute; top: .75rem; left: .75rem; z-index: 2;
+      padding: .22rem .6rem; border-radius: 4px;
+      font-size: .64rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+    }
+    .t-nlp   { background: rgba(139,92,246,.2); color: #a78bfa; border: 1px solid rgba(139,92,246,.35); }
+    .t-cv    { background: rgba(0,214,143,.12);  color: var(--green); border: 1px solid rgba(0,214,143,.3); }
+    .t-rl    { background: rgba(245,158,11,.12); color: #fbbf24; border: 1px solid rgba(245,158,11,.3); }
+    .t-mlops { background: rgba(236,72,153,.12); color: #f472b6; border: 1px solid rgba(236,72,153,.3); }
+    .t-cloud { background: rgba(56,189,248,.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,.3); }
+    .t-arch  { background: rgba(251,146,60,.12); color: #fdba74; border: 1px solid rgba(251,146,60,.3); }
+    /* Live badge */
+    .live-badge {
+      position: absolute; top: .75rem; right: .75rem; z-index: 2;
+      background: rgba(0,214,143,.12); border: 1px solid rgba(0,214,143,.3);
+      color: var(--green); font-size: .62rem; font-weight: 700;
+      padding: .18rem .55rem; border-radius: 4px; display: flex; align-items: center; gap: .3rem;
+    }
+    .live-badge .ldot { width: 5px; height: 5px; background: var(--green); border-radius: 50%; animation: pulse-dot 1.6s ease-in-out infinite; }
+
+    /* Card body */
+    .card-body { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; gap: .4rem; }
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .card-desc  { font-size: .8rem; color: var(--muted); line-height: 1.68; flex: 1; }
+    .card-tags  { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .3rem; }
+    .tech-tag {
+      font-size: .65rem; font-weight: 600; padding: .15rem .5rem; border-radius: 4px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: var(--muted);
+    }
+    .card-footer {
+      display: flex; gap: .6rem; padding: .9rem 1.2rem;
+      border-top: 1px solid var(--border); background: rgba(255,255,255,.015);
+    }
+    .card-btn {
+      flex: 1; text-align: center; padding: .42rem .7rem; border-radius: 6px;
+      font-size: .75rem; font-weight: 600; cursor: pointer; font-family: var(--font);
+      border: 1px solid; transition: all .2s;
+    }
+    .cb-demo { background: rgba(124,58,237,.12); border-color: rgba(124,58,237,.3); color: var(--violet); }
+    .cb-demo:hover { background: rgba(124,58,237,.28); }
+    .cb-gh   { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); color: var(--muted); }
+    .cb-gh:hover { color: var(--white); border-color: rgba(255,255,255,.3); }
+
+    /* ── CTA Banner ── */
+    .cta-wrap {
+      margin-top: 4rem;
+      background: linear-gradient(135deg, rgba(124,58,237,.1) 0%, rgba(0,214,143,.05) 100%);
+      border: 1px solid var(--border); border-radius: 22px;
+      padding: 3.5rem; text-align: center;
+    }
+    .cta-wrap h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: .7rem; }
+    .cta-wrap p  { color: var(--muted); font-size: .95rem; margin-bottom: 2rem; max-width: 520px; margin-left: auto; margin-right: auto; }
+    .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    @media(max-width: 900px) { .projects-grid { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width: 580px) { .projects-grid { grid-template-columns: 1fr; } .cta-wrap { padding: 2rem; } }
+
+    /* ── Video Modal ── */
+    .video-modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,.85); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    .video-modal-overlay.open { display: flex; }
+    .video-modal {
+      position: relative; width: 90%; max-width: 860px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,.6);
+      animation: modalIn .25s ease;
+    }
+    @keyframes modalIn { from { opacity:0; transform: scale(.93); } to { opacity:1; transform: scale(1); } }
+    .video-modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .9rem 1.2rem; border-bottom: 1px solid var(--border);
+    }
+    .video-modal-title { font-size: .9rem; font-weight: 700; }
+    .video-modal-close {
+      background: rgba(255,255,255,.07); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 6px; width: 30px; height: 30px;
+      cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .video-modal-close:hover { background: rgba(255,255,255,.15); color: var(--white); }
+    .video-modal video {
+      width: 100%; display: block; max-height: 70vh; background: #000;
+    }
+    .video-modal-footer {
+      padding: .7rem 1.2rem; font-size: .75rem; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="page-bg"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>AYO.DEV</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">      Home</a>
+      <a href="about.html">      Tech Stack</a>
+      <a href="projects.html"   class="active">Work</a>
+      <a href="experience.html">Experience</a>
+      <a href="experience.html#contact">Contact</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+      <a href="Ayomide_Iperepolu_CV.pdf" download class="btn btn-primary" style="padding:.5rem 1.2rem;font-size:.82rem;">Resume</a>
+      <div class="nav-avatar">IA</div>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <span class="mobile-close" id="mobileClose">✕</span>
+  <a href="index.html"       onclick="closeMobile()">Home</a>
+  <a href="about.html"       onclick="closeMobile()">Tech Stack</a>
+  <a href="projects.html"    onclick="closeMobile()">Work</a>
+  <a href="experience.html"  onclick="closeMobile()">Experience</a>
+  <a href="experience.html#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- MAIN -->
+<main class="page-wrap">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="proj-header fade-in">
+      <span class="badge"><span class="dot"></span>Open for Collaboration</span>
+      <h1>Selected <span class="gradient-text-yellow">Works</span></h1>
+      <p>Building real-world web systems with C# and ASP.NET Core.
+         From fashion eCommerce platforms with real-time tracking to AI-powered developer tools.</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-row fade-in">
+      <button class="filter-btn active" data-filter="all">Filter All</button>
+      <button class="filter-btn" data-filter="fullstack">Full-Stack</button>
+      <button class="filter-btn" data-filter="backend">Backend</button>
+      <button class="filter-btn" data-filter="frontend">Frontend</button>
+      <button class="filter-btn" data-filter="ai">AI</button>
+    </div>
+
+    <!-- Cards -->
+    <div class="projects-grid" id="grid">
+
+      <!-- Larmyfashion Store -->
+      <div class="proj-card featured fade-in" data-cat="fullstack" style="border-color:rgba(0,214,143,.2);">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#1a0628,#2e0d45);">
+          <img class="thumb-screenshot" src="screenshots/larmyfashion.png" alt="Larmyfashion Store" onload="this.classList.add('loaded')" onerror="this.remove()">
+          <span class="thumb-icon">👗</span>
+          <div class="thumb-overlay"></div>
+          <span class="cat-tag t-cv">Full-Stack</span>
+          <span class="live-badge"><span class="ldot"></span>Live</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Larmyfashion Store — eCommerce</div>
+          <div class="card-desc">A full-featured fashion eCommerce platform built with ASP.NET Razor Pages. Features product catalog, cart management, Paystack payment integration, order tracking via SignalR, and an admin dashboard.</div>
+          <div class="card-tags">
+            <span class="tech-tag">ASP.NET Razor</span>
+            <span class="tech-tag">SignalR</span>
+            <span class="tech-tag">Paystack</span>
+            <span class="tech-tag">SQL</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="card-btn cb-demo watch-demo" data-video="videos/larmyfashion-demo.mp4" data-title="Larmyfashion Store — eCommerce">▶ Watch Demo</button>
+          <button class="card-btn cb-gh">⌥ GitHub</button>
+        </div>
+      </div>
+
+      <!-- Petroleumdepot -->
+      <div class="proj-card fade-in" data-cat="frontend">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#1a0e00,#2e1c00);">
+          <img class="thumb-screenshot" src="screenshots/petroleumdepot.png" alt="Petroleumdepot" onload="this.classList.add('loaded')" onerror="this.remove()">
+          <span class="thumb-icon">⛽</span>
+          <div class="thumb-overlay"></div>
+          <span class="cat-tag t-rl">Frontend</span>
+          <span class="live-badge"><span class="ldot"></span>Live</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Petroleumdepot</div>
+          <div class="card-desc">A petroleum depot web UI built with HTML, CSS, and JavaScript. Features a clean, responsive interface designed for depot operations and product management.</div>
+          <div class="card-tags">
+            <span class="tech-tag">HTML</span>
+            <span class="tech-tag">CSS</span>
+            <span class="tech-tag">JavaScript</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <a href="https://petroleumdepot.vercel.app/" target="_blank" rel="noopener" class="card-btn cb-demo">▶ Live Demo</a>
+          <a href="https://github.com/Thompsonay/Petroleumdepot" target="_blank" rel="noopener" class="card-btn cb-gh">⌥ GitHub</a>
+        </div>
+      </div>
+
+      <!-- CodeGuard AI -->
+      <div class="proj-card fade-in" data-cat="ai">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#08082a,#14145e);">
+          <img class="thumb-screenshot" src="screenshots/codeguard.png" alt="CodeGuard AI" onload="this.classList.add('loaded')" onerror="this.remove()">
+          <span class="thumb-icon">🔍</span>
+          <div class="thumb-overlay"></div>
+          <span class="cat-tag t-mlops">AI</span>
+          <span class="live-badge" style="background:rgba(251,146,60,.12);border-color:rgba(251,146,60,.3);color:#fdba74;"><span class="ldot" style="background:#fdba74;animation:none;"></span>In Dev</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">CodeGuard AI — C# Code Reviewer</div>
+          <div class="card-desc">An AI-powered platform that analyzes C# source code, detects bugs and security vulnerabilities, and suggests improvements automatically. Currently in active development.</div>
+          <div class="card-tags">
+            <span class="tech-tag">C#</span>
+            <span class="tech-tag">ASP.NET Core</span>
+            <span class="tech-tag">AI Analysis</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="card-btn cb-demo watch-demo" data-video="videos/codeguard-demo.mp4" data-title="CodeGuard AI — C# Code Reviewer">▶ Watch Demo</button>
+          <button class="card-btn cb-gh">⌥ GitHub</button>
+        </div>
+      </div>
+
+      <!-- Restaurant Management System -->
+      <div class="proj-card fade-in" data-cat="fullstack">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#100b2a,#1e1155);">
+          <img class="thumb-screenshot" src="screenshots/restaurant.png" alt="Restaurant Management System" onload="this.classList.add('loaded')" onerror="this.remove()">
+          <span class="thumb-icon">🏪</span>
+          <div class="thumb-overlay"></div>
+          <span class="cat-tag t-cv">Full-Stack</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Restaurant Management System</div>
+          <div class="card-desc">A comprehensive restaurant management system with order processing, menu management, staff administration, and real-time status updates for efficient restaurant operations.</div>
+          <div class="card-tags">
+            <span class="tech-tag">C#</span>
+            <span class="tech-tag">ASP.NET Core</span>
+            <span class="tech-tag">SQL</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="card-btn cb-demo watch-demo" data-video="videos/restaurant-demo.mp4" data-title="Restaurant Management System">▶ Watch Demo</button>
+          <button class="card-btn cb-gh">⌥ GitHub</button>
+        </div>
+      </div>
+
+      <!-- RESTful API Platform -->
+      <div class="proj-card fade-in" data-cat="backend">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#001320,#00263d);">
+          <img class="thumb-screenshot" src="screenshots/coreapi.png" alt="CoreAPI" onload="this.classList.add('loaded')" onerror="this.remove()">
+          <span class="thumb-icon">⚙️</span>
+          <div class="thumb-overlay"></div>
+          <span class="cat-tag t-nlp">Backend</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">CoreAPI — RESTful API Platform</div>
+          <div class="card-desc">A robust RESTful API system built with ASP.NET Core implementing clean architecture, authentication middleware, data validation, and structured endpoint design following REST principles.</div>
+          <div class="card-tags">
+            <span class="tech-tag">ASP.NET Core</span>
+            <span class="tech-tag">REST</span>
+            <span class="tech-tag">SQL</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="card-btn cb-demo watch-demo" data-video="videos/coreapi-demo.mp4" data-title="CoreAPI — RESTful API Platform">▶ Watch Demo</button>
+          <button class="card-btn cb-gh">⌥ GitHub</button>
+        </div>
+      </div>
+
+      <!-- Hostel Management & Maintenance Tracking System -->
+      <div class="proj-card fade-in" data-cat="fullstack">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#0a1628,#0e2a4a);">
+          <img class="thumb-screenshot" src="screenshots/hostel.png" alt="Hostel Management System" onload="this.classList.add('loaded')" onerror="this.remove()">
+          <span class="thumb-icon">🏠</span>
+          <div class="thumb-overlay"></div>
+          <span class="cat-tag t-cv">Full-Stack</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Hostel Management & Maintenance Tracking</div>
+          <div class="card-desc">A two-role hostel management platform. Students can book rooms, file maintenance complaints, and view announcements. Admins control hostel/room allocation, upload available rooms, review student complaints and assign someone to fix them, and post announcements.</div>
+          <div class="card-tags">
+            <span class="tech-tag">ASP.NET Razor</span>
+            <span class="tech-tag">C#</span>
+            <span class="tech-tag">SQL</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="card-btn cb-demo watch-demo" data-video="videos/hostel-demo.mp4" data-title="Hostel Management & Maintenance Tracking">▶ Watch Demo</button>
+          <a href="https://github.com/Thompsonay/Hostel-Management-and-Maintenance-Tracking-SystemApp" target="_blank" rel="noopener" class="card-btn cb-gh">⌥ GitHub</a>
+        </div>
+      </div>
+
+      <!-- Result Notification System -->
+      <div class="proj-card fade-in" data-cat="fullstack">
+        <div class="card-thumb" style="background:linear-gradient(135deg,#0a1f1a,#0e3a2e);">
+          <img class="thumb-screenshot" src="screenshots/result-notification.png" alt="Result Notification System" onload="this.classList.add('loaded')" onerror="this.remove()">
+          <span class="thumb-icon">📨</span>
+          <div class="thumb-overlay"></div>
+          <span class="cat-tag t-cv">Full-Stack</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Result Notification System</div>
+          <div class="card-desc">A system that sends student results directly to parents via email and WhatsApp. Built around a three-role workflow — HOD, Admin, and multiple Senate members who vote to approve results — before SMTP email and Twilio WhatsApp notifications go out automatically.</div>
+          <div class="card-tags">
+            <span class="tech-tag">ASP.NET Razor</span>
+            <span class="tech-tag">SMTP</span>
+            <span class="tech-tag">Twilio</span>
+            <span class="tech-tag">SQL</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="card-btn cb-demo" disabled style="opacity:.5;cursor:default;">▶ Demo Coming Soon</button>
+          <button class="card-btn cb-gh" disabled style="opacity:.5;cursor:default;">⌥ GitHub Soon</button>
+        </div>
+      </div>
+
+    </div><!-- /grid -->
+
+    <!-- CTA -->
+    <div class="cta-wrap fade-in">
+      <h2>Interested in working together?</h2>
+      <p>I'm open to internship opportunities, collaborative projects, and backend development roles.
+         Let's build something impactful.</p>
+      <div class="cta-btns">
+        <a href="experience.html#contact" class="btn btn-green">Get In Touch</a>
+        <a href="Ayomide_Iperepolu_CV.pdf" download class="btn btn-outline">⬇ Download CV</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- VIDEO MODAL -->
+<div class="video-modal-overlay" id="videoModal">
+  <div class="video-modal">
+    <div class="video-modal-header">
+      <span class="video-modal-title" id="videoModalTitle"></span>
+      <button class="video-modal-close" id="videoModalClose">✕</button>
+    </div>
+    <video id="videoPlayer" controls playsinline>
+      <source id="videoSource" src="" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="video-modal-footer">Use fullscreen for the best experience.</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-inner">
+      <a href="index.html" class="logo" style="font-size:.9rem;">
+        <div class="logo-icon" style="width:26px;height:26px;font-size:.8rem;">⚡</div>
+        <span>AYO.DEV</span>
+      </a>
+      <span class="foot-copy">© 2026 Iperepolu Ayomide. Backend Developer &amp; Software Engineer.</span>
+      <div class="foot-social">
+        <a href="#" title="Email">@</a>
+        <a href="#" title="YouTube">▶</a>
+        <a href="#" title="GitHub">✦</a>
+        <a href="https://www.instagram.com/_oba_lola/" target="_blank" rel="noopener" title="Instagram">◈</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+  /* ── Video Modal ── */
+  const modal   = document.getElementById('videoModal');
+  const player  = document.getElementById('videoPlayer');
+  const source  = document.getElementById('videoSource');
+  const title   = document.getElementById('videoModalTitle');
+
+  document.querySelectorAll('.watch-demo').forEach(btn => {
+    btn.addEventListener('click', () => {
+      source.src   = btn.dataset.video;
+      title.textContent = btn.dataset.title;
+      player.load();
+      modal.classList.add('open');
+    });
+  });
+
+  function closeModal() {
+    modal.classList.remove('open');
+    player.pause();
+    source.src = '';
+    player.load();
+  }
+
+  document.getElementById('videoModalClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ── Project filter ── */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.proj-card').forEach(card => {
+        const show = f === 'all' || card.dataset.cat === f;
+        card.style.display = show ? '' : 'none';
+        if (show) {
+          card.style.opacity = '0'; card.style.transform = 'translateY(18px)';
+          requestAnimationFrame(() => {
+            card.style.transition = 'opacity .4s ease, transform .4s ease';
+            card.style.opacity = '1'; card.style.transform = 'translateY(0)';
+          });
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

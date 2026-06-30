@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iperepolu Ayomide — About & Expertise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── About page specific ── */
+    .page-wrap { padding: 7.5rem 0 5rem; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* Page background */
+    .page-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 55% at 80% 30%, rgba(124,58,237,.1) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 40% at 10% 80%, rgba(236,72,153,.06) 0%, transparent 60%);
+    }
+
+    /* ── Header ── */
+    .about-header { margin-bottom: 4rem; }
+    .about-header h1 { font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 700; line-height: 1.12; }
+    .about-header p  { color: var(--muted); max-width: 580px; margin-top: .8rem; font-size: .97rem; line-height: 1.75; }
+
+    /* ── Two column layout ── */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: start;
+    }
+
+    /* ── LEFT: text + skills ── */
+    .about-left {}
+    .about-text { color: var(--muted); font-size: .94rem; line-height: 1.85; margin-bottom: 1.2rem; }
+    .about-text strong { color: var(--white); }
+    .about-text em     { color: var(--green); font-style: normal; }
+
+    /* Skills */
+    .skills-wrap { margin-top: 2.5rem; }
+    .skills-label {
+      font-size: .72rem; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--violet); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .skills-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .tab-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+    .tab-btn {
+      padding: .42rem 1rem; border-radius: 6px; font-size: .8rem; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: transparent;
+      color: var(--muted); font-family: var(--font); transition: all .2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: rgba(124,58,237,.15); border-color: var(--purple); color: var(--white);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .skill-bar { margin-bottom: 1.2rem; }
+    .skill-row { display: flex; justify-content: space-between; margin-bottom: .38rem; }
+    .skill-name { font-size: .84rem; font-weight: 500; }
+    .skill-pct  { font-size: .8rem; color: var(--violet); font-weight: 700; }
+    .bar-track { height: 6px; background: rgba(255,255,255,.06); border-radius: 3px; overflow: hidden; }
+    .bar-fill  {
+      height: 100%; border-radius: 3px; width: 0;
+      background: linear-gradient(90deg, var(--purple), var(--green));
+      transition: width 1.1s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* Feature cards */
+    .feature-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 2.5rem; }
+    .feat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.2rem;
+      transition: border-color .25s, transform .25s;
+    }
+    .feat-card:hover { border-color: rgba(124,58,237,.45); transform: translateY(-3px); }
+    .feat-icon  { font-size: 1.4rem; margin-bottom: .55rem; }
+    .feat-title { font-size: .84rem; font-weight: 700; margin-bottom: .3rem; }
+    .feat-desc  { font-size: .75rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── RIGHT: image + stats ── */
+    .about-right { position: relative; }
+    .visual-box {
+      width: 100%; aspect-ratio: 1 / 1.05; max-width: 420px; margin: 0 auto;
+      border-radius: 22px; overflow: hidden;
+      border: 1px solid var(--border); position: relative;
+      background: linear-gradient(160deg, rgba(124,58,237,.18) 0%, rgba(236,72,153,.12) 50%, rgba(0,214,143,.1) 100%);
+    }
+    .visual-inner {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, rgba(200,60,10,.18) 0%, rgba(180,30,30,.25) 50%, transparent 80%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .visual-emoji { font-size: 6rem; opacity: .5; filter: blur(1px); }
+    /* Decorative orb */
+    .orb {
+      position: absolute; border-radius: 50%;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(220,50,50,.35) 0%, transparent 70%);
+      top: 10%; left: 15%; filter: blur(30px);
+    }
+    .orb-2 {
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, rgba(124,58,237,.3) 0%, transparent 70%);
+      bottom: 15%; right: 10%; filter: blur(25px);
+    }
+
+    .collab-pill {
+      position: absolute; top: 1.2rem; right: -1.2rem;
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; padding: .55rem 1rem;
+      font-size: .78rem; font-weight: 600;
+      display: flex; align-items: center; gap: .5rem;
+      box-shadow: 0 6px 24px rgba(0,0,0,.4);
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1rem; margin-top: 2rem;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem; text-align: center;
+    }
+    .stat-num-lg {
+      font-size: 1.85rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--violet), var(--green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stat-lbl { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-top: .2rem; }
+
+    @media(max-width: 920px) {
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-right { order: -1; }
+      .visual-box  { max-width: 100%; aspect-ratio: 16/9; }
+      .collab-pill { display: none; }
+      .feature-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media(max-width: 520px) {
+      .feature-row { grid-template-columns: 1fr; }
+      .stats-row   { grid-template-columns: repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="page-bg"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>AYO.DEV</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">      Home</a>
+      <a href="about.html"      class="active">Tech Stack</a>
+      <a href="projects.html">  Work</a>
+      <a href="experience.html">Experience</a>
+      <a href="experience.html#contact">Contact</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+      <a href="Ayomide_Iperepolu_CV.pdf" download class="btn btn-primary" style="padding:.5rem 1.2rem;font-size:.82rem;">Resume</a>
+      <div class="nav-avatar">IA</div>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <span class="mobile-close" id="mobileClose">✕</span>
+  <a href="index.html"       onclick="closeMobile()">Home</a>
+  <a href="about.html"       onclick="closeMobile()">Tech Stack</a>
+  <a href="projects.html"    onclick="closeMobile()">Work</a>
+  <a href="experience.html"  onclick="closeMobile()">Experience</a>
+  <a href="experience.html#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- MAIN -->
+<main class="page-wrap">
+  <div class="container">
+
+    <!-- Page header -->
+    <div class="about-header fade-in">
+      <p class="section-label">About & Expertise</p>
+      <h1>
+        Building secure, scalable<br>
+        <span class="gradient-text">backend systems &amp; intelligent</span><br>
+        web applications.
+      </h1>
+      <p>Specializing in C#, ASP.NET Core, RESTful APIs, and full-stack web development.</p>
+    </div>
+
+    <div class="about-grid">
+
+      <!-- LEFT -->
+      <div class="about-left">
+        <p class="about-text">
+          I'm a <strong>Software Engineering student</strong> with a strong focus on backend development
+          and intelligent web systems. I design and implement scalable, secure, and maintainable applications
+          using <em>C# and ASP.NET Core</em>, with hands-on experience in RESTful API design, authentication
+          systems, payment gateway integration, and real-time communication.
+        </p>
+   
+        <a href="Ayomide_Iperepolu_CV.pdf" download class="btn btn-primary">⬇ Download CV</a>
+
+        <!-- Skills -->
+        <div class="skills-wrap">
+          <p class="skills-label">Technical Proficiency</p>
+          <div class="tab-row">
+            <button class="tab-btn active" data-tab="backend">Backend Development</button>
+            <button class="tab-btn" data-tab="frontend">Frontend &amp; UI</button>
+            <button class="tab-btn" data-tab="tools">Tools &amp; Workflow</button>
+          </div>
+
+          <!-- Backend Tab -->
+          <div class="tab-panel active" id="tab-backend">
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">C# / ASP.NET Core</span><span class="skill-pct">90%</span></div><div class="bar-track"><div class="bar-fill" data-w="90"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">RESTful API Design</span><span class="skill-pct">85%</span></div><div class="bar-track"><div class="bar-fill" data-w="85"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">SQL Databases</span><span class="skill-pct">78%</span></div><div class="bar-track"><div class="bar-fill" data-w="78"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">User Authentication Systems</span><span class="skill-pct">80%</span></div><div class="bar-track"><div class="bar-fill" data-w="80"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">SignalR (Real-time)</span><span class="skill-pct">75%</span></div><div class="bar-track"><div class="bar-fill" data-w="75"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">ASP.NET Razor Pages</span><span class="skill-pct">82%</span></div><div class="bar-track"><div class="bar-fill" data-w="82"></div></div></div>
+          </div>
+
+          <!-- Frontend Tab -->
+          <div class="tab-panel" id="tab-frontend">
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">HTML &amp; CSS</span><span class="skill-pct">85%</span></div><div class="bar-track"><div class="bar-fill" data-w="85"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">JavaScript</span><span class="skill-pct">78%</span></div><div class="bar-track"><div class="bar-fill" data-w="78"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">Bootstrap</span><span class="skill-pct">82%</span></div><div class="bar-track"><div class="bar-fill" data-w="82"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">Responsive Design</span><span class="skill-pct">80%</span></div><div class="bar-track"><div class="bar-fill" data-w="80"></div></div></div>
+          </div>
+
+          <!-- Tools Tab -->
+          <div class="tab-panel" id="tab-tools">
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">Git &amp; GitHub</span><span class="skill-pct">85%</span></div><div class="bar-track"><div class="bar-fill" data-w="85"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">Paystack Payment Integration</span><span class="skill-pct">75%</span></div><div class="bar-track"><div class="bar-fill" data-w="75"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">Third-Party API Integration</span><span class="skill-pct">78%</span></div><div class="bar-track"><div class="bar-fill" data-w="78"></div></div></div>
+            <div class="skill-bar"><div class="skill-row"><span class="skill-name">System Architecture Design</span><span class="skill-pct">72%</span></div><div class="bar-track"><div class="bar-fill" data-w="72"></div></div></div>
+          </div>
+        </div>
+
+        <!-- Feature cards -->
+        <div class="feature-row">
+          <div class="feat-card fade-in">
+            <div class="feat-icon">⚙️</div>
+            <div class="feat-title">Backend Architecture</div>
+            <div class="feat-desc">Designing clean, secure API-first systems with ASP.NET Core and structured patterns.</div>
+          </div>
+          <div class="feat-card fade-in">
+            <div class="feat-icon">⚡</div>
+            <div class="feat-title">Real-Time Systems</div>
+            <div class="feat-desc">Building live communication features with SignalR for instant data updates.</div>
+          </div>
+          <div class="feat-card fade-in">
+            <div class="feat-icon">🤖</div>
+            <div class="feat-title">AI Integration</div>
+            <div class="feat-desc">Developing intelligent tools that automate code review and detect vulnerabilities.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="about-right fade-right">
+        <div style="position:relative; display:inline-block; width:100%;">
+          <div class="visual-box">
+            <div class="visual-inner">
+              <div class="orb orb-1"></div>
+              <div class="orb orb-2"></div>
+              <span class="visual-emoji">🧠</span>
+            </div>
+          </div>
+          <div class="collab-pill">
+            <span class="dot"></span>
+            <span>Let's Collaborate</span>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card fade-in">
+            <div class="stat-num-lg" data-target="8" data-suffix="+">0+</div>
+            <div class="stat-lbl">Projects</div>
+          </div>
+          <div class="stat-card fade-in" style="transition-delay:.1s">
+            <div class="stat-num-lg" data-target="1" data-suffix="">0</div>
+            <div class="stat-lbl">Internship</div>
+          </div>
+          <div class="stat-card fade-in" style="transition-delay:.2s">
+            <div class="stat-num-lg" data-target="10" data-suffix="+">0+</div>
+            <div class="stat-lbl">Tech Skills</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-inner">
+      <a href="index.html" class="logo" style="font-size:.9rem;">
+        <div class="logo-icon" style="width:26px;height:26px;font-size:.8rem;">⚡</div>
+        <span>AYO.DEV</span>
+      </a>
+      <span class="foot-copy">© 2026 Iperepolu Ayomide. Backend Developer &amp; Software Engineer.</span>
+      <div class="foot-social">
+        <a href="#" title="Email">@</a>
+        <a href="#" title="YouTube">▶</a>
+        <a href="#" title="GitHub">✦</a>
+        <a href="https://www.instagram.com/_oba_lola/" target="_blank" rel="noopener" title="Instagram">◈</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+  /* ── Skill bars on load ── */
+  function animateBars(panel) {
+    panel.querySelectorAll('.bar-fill[data-w]').forEach(bar => {
+      bar.style.width = '0';
+      setTimeout(() => { bar.style.width = bar.dataset.w + '%'; }, 80);
+    });
+  }
+  // animate initial tab
+  animateBars(document.getElementById('tab-backend'));
+
+  /* ── Tab switching ── */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = document.getElementById('tab-' + btn.dataset.tab);
+      panel.classList.add('active');
+      animateBars(panel);
+    });
+  });
+
+  /* ── Counter animation ── */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.querySelectorAll('[data-target]').forEach(el => {
+        const target = +el.dataset.target, suffix = el.dataset.suffix ?? '';
+        let n = 0; const step = target / 50;
+        const t = setInterval(() => {
+          n += step;
+          if (n >= target) { n = target; clearInterval(t); }
+          el.textContent = Math.floor(n) + suffix;
+        }, 22);
+      });
+      io.unobserve(e.target);
+    });
+  }, { threshold: .2 });
+  document.querySelectorAll('.stats-row').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
